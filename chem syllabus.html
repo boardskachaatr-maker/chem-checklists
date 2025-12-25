@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chemistry Checklist</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #eaeaea;
+    }
+
+    .card {
+      width: 90%;
+      max-width: 420px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.15);
+    }
+
+    h1 {
+      text-align: center;
+      color: #00e6e6;
+      margin-bottom: 24px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #00e6e6;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-right: 12px;
+      accent-color: #00e6e6;
+    }
+
+    input[type="checkbox"]:checked + label {
+      text-decoration: line-through;
+      color: #888;
+    }
+
+    .logout {
+      margin-top: 15px;
+      background: #ff5c5c;
+      color: white;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 16px;
+      color: #aaa;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div class="card" id="loginPage">
+    <h1>Login</h1>
+    <input type="text" id="username" placeholder="Username" />
+    <input type="password" id="password" placeholder="Password" />
+    <button onclick="login()">Login / Register</button>
+    <footer>Progress is saved per user</footer>
+  </div>
+
+  <!-- CHECKLIST PAGE -->
+  <div class="card hidden" id="checklistPage">
+    <h1>Chemistry Checklist</h1>
+
+    <ul>
+      <li><input type="checkbox" id="c1"><label for="c1">1. Solutions</label></li>
+      <li><input type="checkbox" id="c2"><label for="c2">2. Electrochemistry</label></li>
+      <li><input type="checkbox" id="c3"><label for="c3">3. Chemical Kinetics</label></li>
+      <li><input type="checkbox" id="c4"><label for="c4">4. d- and f-Block Elements</label></li>
+      <li><input type="checkbox" id="c5"><label for="c5">5. Coordination Compounds</label></li>
+      <li><input type="checkbox" id="c6"><label for="c6">6. Haloalkanes and Haloarenes</label></li>
+      <li><input type="checkbox" id="c7"><label for="c7">7. Alcohols, Phenols and Ethers</label></li>
+      <li><input type="checkbox" id="c8"><label for="c8">8. Aldehydes, Ketones and Carboxylic Acids</label></li>
+      <li><input type="checkbox" id="c9"><label for="c9">9. Amines</label></li>
+      <li><input type="checkbox" id="c10"><label for="c10">10. Biomolecules</label></li>
+    </ul>
+
+    <button class="logout" onclick="logout()">Logout</button>
+    <footer>Stay consistent 💪</footer>
+  </div>
+
+  <script>
+    let currentUser = null;
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+
+    function login() {
+      const user = username.value.trim();
+      const pass = password.value.trim();
+      if (!user || !pass) return alert("Enter username and password");
+
+      const users = JSON.parse(localStorage.getItem("users")) || {};
+
+      if (!users[user]) {
+        users[user] = pass; // register
+        localStorage.setItem("users", JSON.stringify(users));
+      } else if (users[user] !== pass) {
+        return alert("Wrong password");
+      }
+
+      currentUser = user;
+      localStorage.setItem("currentUser", user);
+      loadChecklist();
+      loginPage.classList.add("hidden");
+      checklistPage.classList.remove("hidden");
+    }
+
+    function loadChecklist() {
+      const data = JSON.parse(localStorage.getItem("progress_" + currentUser)) || {};
+      checkboxes.forEach(cb => {
+        cb.checked = data[cb.id] || false;
+        cb.onchange = () => {
+          data[cb.id] = cb.checked;
+          localStorage.setItem("progress_" + currentUser, JSON.stringify(data));
+        };
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem("currentUser");
+      location.reload();
+    }
+
+    // Auto-login
+    const savedUser = localStorage.getItem("currentUser");
+    if (savedUser) {
+      currentUser = savedUser;
+      loadChecklist();
+      loginPage.classList.add("hidden");
+      checklistPage.classList.remove("hidden");
+    }
+  </script>
+
+</body>
+</html>
